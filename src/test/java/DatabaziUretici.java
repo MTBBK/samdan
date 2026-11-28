@@ -231,7 +231,7 @@ public class DatabaziUretici {
         };
 		
 		String[] ekler = {"Yayınları", "Kitabevi", "Basımevi", "Neşriyat", "Yayıncılık", "Kültür", "Matbaası",
-                      "Edebiyat", "Akademi", "Baskı", "Sanat", "Dergahı", "Kitapçılık", "Yayın Evi", "Baskıhanesi",
+                      "Edebiyat", "Akademi", "Baskı", "Sanat", "Dergahı", "Kitapçılık", "Yayınevi", "Baskıhanesi",
                       "Evi", "Kurumları"
     	};
 		
