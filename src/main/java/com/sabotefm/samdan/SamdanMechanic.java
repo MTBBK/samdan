@@ -585,6 +585,7 @@ public class SamdanMechanic {
                 stmt.executeUpdate(updateQuery);
             }
             rs.close();
+            popUpMakerOK(gui, "Başarılı!", "Değerlendirmeniz başarıyla kaydedildi!");
         } catch (SQLException e) {
             String SQL_STATE = e.getSQLState();
             popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
