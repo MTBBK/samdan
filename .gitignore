@@ -5,3 +5,5 @@ DatabaseConnection*
 .env
 db-setup*
 src/main/resources/config.properties
+src/test/java/*
+!src/test/java/DatabaziUretici.java

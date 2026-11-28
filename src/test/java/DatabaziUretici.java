@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class DatabaziUretici {
@@ -187,107 +188,167 @@ public class DatabaziUretici {
 
     private static List<Integer> seedYazarlar(Connection conn, int count) throws SQLException {
         String[] adlar = {"Ahmet", "Mehmet", "Ayşe", "Fatma", "Mustafa", "Zeynep", "Emre", "Elif", "Can", "Deniz",
-                          "Burak", "Selin", "Mert", "Ece", "Kerem", "İrem", "Oğuz", "Ceren", "Kaan", "Melis", "Sabahattin",
-                          "Barbaros", "Mesut", "Michael", "Goku" , "Vegeta", "Jotaro", "Dio", "Kakyoin", "Recaizade Mahmut"
+                          "Burak", "Selin", "Mert", "Ece", "Kerem", "Oğuz", "Ceren", "Kaan", "Melis", "Sabahattin",
+                          "Barbaros", "Mesut", "Michael", "Goku" , "Vegeta", "Jotaro", "Dio", "Kakyoin", "Recaizade Mahmut", "Faruk", "Osman", "Gergin"
         };
         String[] soyadlar = {"Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir",
                              "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek", "Ali",
-                             "Gergin", "Köş", "Jackson", "Jackson Jr.", "Kujo", "Brando" , "Ekrem" 
+                             "Gergin", "Köş", "Jackson", "Jackson Jr.", "Kujo", "Brando" , "Ekrem", "Karaduman", "Kuru", "Kuru Jr."
         };
 
-        String sql = "INSERT IGNORE INTO YAZAR (yazarNumarasi, yazarAdi) VALUES (?, ?)";
-        List<Integer> ids = new ArrayList<>(count);
+		String[] unvanlar = {"Efendi", "Usta", "Hoca", "Bilge", "Ozan", "Bey", "Başkan", "Paşa", "Üstat", "Kalem", "Kestane", "Efsane"};
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 1; i <= count; i++) {
-                String yazarAdi = adlar[i % adlar.length] + " " + soyadlar[(i / adlar.length) % soyadlar.length] + " " + i;
-                ps.setInt(1, i);
-                ps.setString(2, yazarAdi);
-                ps.addBatch();
-                ids.add(i);
+		List<String> kombinasyonlar = new ArrayList<>(adlar.length * soyadlar.length * unvanlar.length);
+		for (String ad : adlar) {
+			for (String soyad : soyadlar) {
+			    for (String unvan : unvanlar) {
+			        kombinasyonlar.add(ad + " " + soyad + " (" + unvan + ")");
+			    }
+			}
+		}
+		Collections.shuffle(kombinasyonlar, new java.util.Random(46));
 
-                if (i % BATCH_SIZE == 0) ps.executeBatch();
-            }
-            ps.executeBatch();
-        }
-        return ids;
+		String sql = "INSERT IGNORE INTO YAZAR (yazarNumarasi, yazarAdi) VALUES (?, ?)";
+		List<Integer> ids = new ArrayList<>(count);
+
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			for (int i = 1; i <= count; i++) {
+			    ps.setInt(1, i);
+			    ps.setString(2, kombinasyonlar.get(i - 1));
+			    ps.addBatch();
+			    ids.add(i);
+
+			    if (i % BATCH_SIZE == 0) ps.executeBatch();
+			}
+			ps.executeBatch();
+		}
+		return ids;
     }
 
     private static List<Integer> seedYayinevleri(Connection conn, int count) throws SQLException {
-        String[] kokler = {"Atlas", "Kuzey", "Güney", "Ufuk", "Bilgi", "Evren", "Anadolu", "Bosphorus", "Odak", "Çağdaş"};
-        String sql = "INSERT IGNORE INTO YAYINEVI (yayineviNumarasi, yayineviAdi) VALUES (?, ?)";
-        List<Integer> ids = new ArrayList<>(count);
+        String[] kokler = {"Atlas", "Kuzey", "Güney", "Ufuk", "Bilgi", "Evren", "Anadolu", "Bosphorus", "Odak", "Çağdaş",
+        					"Kenar", "Kazma", "Doğan", "Ayastefanos", "Kasrı Şirin"
+        };
+		
+		String[] ekler = {"Yayınları", "Kitabevi", "Basımevi", "Neşriyat", "Yayıncılık", "Kültür", "Matbaası",
+                      "Edebiyat", "Akademi", "Baskı", "Sanat", "Dergahı", "Kitapçılık", "Yayın Evi", "Baskıhanesi",
+                      "Evi", "Kurumları"
+    	};
+		
+		List<String> kombinasyonlar = new ArrayList<>(kokler.length * ekler.length);
+		for (String kok : kokler) {
+		    for (String ek : ekler) {
+		        kombinasyonlar.add(kok + " " + ek);
+		    }
+		}
+		Collections.shuffle(kombinasyonlar, new java.util.Random(46));
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 1; i <= count; i++) {
-                String yayineviAdi = kokler[i % kokler.length] + " Yayınları " + i;
-                ps.setInt(1, i);
-                ps.setString(2, yayineviAdi);
-                ps.addBatch();
-                ids.add(i);
+		String sql = "INSERT IGNORE INTO YAYINEVI (yayineviNumarasi, yayineviAdi) VALUES (?, ?)";
+		List<Integer> ids = new ArrayList<>(count);
 
-                if (i % BATCH_SIZE == 0) ps.executeBatch();
-            }
-            ps.executeBatch();
-        }
-        return ids;
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		    for (int i = 1; i <= count; i++) {
+		        ps.setInt(1, i);
+		        ps.setString(2, kombinasyonlar.get(i - 1));
+		        ps.addBatch();
+		        ids.add(i);
+
+		        if (i % BATCH_SIZE == 0) ps.executeBatch();
+		    }
+		    ps.executeBatch();
+		}
+		return ids;
     }
 
     private static List<Integer> seedKutuphaneler(Connection conn, int count) throws SQLException {
-        String[] sehirler = {"Ankara", "İstanbul", "İzmir", "Bursa", "Antalya", "Eskişehir", "Konya", "Adana", "Trabzon", "Samsun"};
-        String[] semtler = {"Merkez", "Çankaya", "Kadıköy", "Beşiktaş", "Bornova", "Nilüfer", "Muratpaşa", "Tepebaşı", "Selçuklu", "Seyhan"};
+        String[] sehirler = {"Ankara", "İstanbul", "İzmir", "Bursa", "Antalya", "Eskişehir", "Konya", "Adana", "Trabzon",
+        					"Samsun", "Roma", "Kyoto", "Tokyo", "Osaka", "Akaibara", "Bişkek"
+        };
+        
+        String[] semtler = {"Merkez", "Çankaya", "Kadıköy", "Beşiktaş", "Bornova", "Nilüfer", "Muratpaşa", "Tepebaşı", "Selçuklu",
+        					"Seyhan", "Güneysınır", "Ahlatlıbel", "Ezine"
+       	};
+		
+		List<String[]> kombinasyonlar = new ArrayList<>(sehirler.length * semtler.length);
+		for (String sehir : sehirler) {
+		    for (String semt : semtler) {
+		        kombinasyonlar.add(new String[]{sehir, semt});
+		    }
+		}
+		Collections.shuffle(kombinasyonlar, new java.util.Random(46));
 
-        String sql = "INSERT IGNORE INTO KUTUPHANE (kutuphaneNumarasi, kutuphaneAdi, kutuphaneKonumu) VALUES (?, ?, ?)";
-        List<Integer> ids = new ArrayList<>(count);
+		String sql = "INSERT IGNORE INTO KUTUPHANE (kutuphaneNumarasi, kutuphaneAdi, kutuphaneKonumu) VALUES (?, ?, ?)";
+		List<Integer> ids = new ArrayList<>(count);
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 1; i <= count; i++) {
-                String sehir = sehirler[i % sehirler.length];
-                String semt = semtler[(i / sehirler.length) % semtler.length];
-                ps.setInt(1, i);
-                ps.setString(2, semt + " Halk Kütüphanesi " + i);
-                ps.setString(3, semt + ", " + sehir);
-                ps.addBatch();
-                ids.add(i);
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		    for (int i = 1; i <= count; i++) {
+		        String sehir = kombinasyonlar.get(i - 1)[0];
+		        String semt = kombinasyonlar.get(i - 1)[1];
+		        ps.setInt(1, i);
+		        ps.setString(2, sehir + " " + semt + " Halk Kütüphanesi");
+		        ps.setString(3, semt + ", " + sehir);
+		        ps.addBatch();
+		        ids.add(i);
 
-                if (i % BATCH_SIZE == 0) ps.executeBatch();
-            }
-            ps.executeBatch();
-        }
-        return ids;
+		        if (i % BATCH_SIZE == 0) ps.executeBatch();
+		    }
+		    ps.executeBatch();
+		}
+		return ids;
     }
 
     private static List<String> seedKitaplar(Connection conn, int count) throws SQLException {
-        String[] sifatlar = {"Kayıp", "Son", "Gizli", "Karanlık", "Sessiz", "Uzak", "Sonsuz", "Eski", "Yeni", "Derin", "Lezzetli"};
-        String[] isimler = {"Şehir", "Zaman", "Gölge", "Yolculuk", "Kitap", "Gece", "Deniz", "Rüzgar", "Anılar", "Dünya", "Armut"};
+        String[] sifatlar = {"Kayıp", "Son", "Gizli", "Karanlık", "Sessiz", "Uzak", "Sonsuz", "Eski", "Yeni", "Derin", "Lezzetli",
+							 "Yalpalayan", "Yarınki", "Kara", "Sağlam"
+        };
+        
+        String[] isimler = {"Şehir", "Zaman", "Gölge", "Yolculuk", "Kitap", "Gece", "Deniz", "Rüzgar", "Anılar", "Dünya", "Armut",
+        					"Salyangoz", "Balina", "Dolap", "Günlük"
+        };
+        
+        String[] sonlar = {"Efsanesi", "Günlüğü", "Sırrı", "Öyküsü", "Yolculuğu", "Macerası", "Tarihi", "Gölgeleri", "İzinde",
+                       "Masalı", "Destanı", "Kayıtları", "Rüyası", "Sessizliği", "Karanlığı", "Aydınlığı", "Kıyısında",
+                       "İçinde", "Ötesinde", "Peşinde", "Zamanı", "Anıları", "Haritası", "Sözlüğü", "Rehberi", "Geri Döndü"
+   		};
+        
         String[] turler = { "Tarih", "Bilimkurgu", "İş Kitapları", "Dil Öğrenimi", "Çocuk", "Macera", "Gizem", "Korku", "Romantizm", 
                             "Grafik Roman", "Biyografi", "Otobiyografi", "Yemek", "Şiir", "Kılavuz", "Seyahat", "Albüm", "Deneme", "Bilim"};
+		
+		List<String> kombinasyonlar = new ArrayList<>(sifatlar.length * isimler.length * sonlar.length);
+		for (String sifat : sifatlar) {
+			for (String isim : isimler) {
+			    for (String son : sonlar) {
+			        kombinasyonlar.add(sifat + " " + isim + " " + son);
+			    }
+			}
+		}
+		Collections.shuffle(kombinasyonlar, new java.util.Random(46));
 
-        String sql = "INSERT IGNORE INTO KITAP (kitapISBN, kitapAdi, kitapTuru, kitapSayfaSayisi, kitapCikisYili, kitapBaskiSayisi) " +
-                     "VALUES (?, ?, ?, ?, ?, ?)";
-        List<String> isbns = new ArrayList<>(count);
-        ThreadLocalRandom rand = ThreadLocalRandom.current();
+		String sql = "INSERT IGNORE INTO KITAP (kitapISBN, kitapAdi, kitapTuru, kitapSayfaSayisi, kitapCikisYili, kitapBaskiSayisi) " +
+			         "VALUES (?, ?, ?, ?, ?, ?)";
+		List<String> isbns = new ArrayList<>(count);
+		ThreadLocalRandom rand = ThreadLocalRandom.current();
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int i = 1; i <= count; i++) {
-                String isbn = String.format("978%010d", i);
-                String kitapAdi = sifatlar[i % sifatlar.length] + " " + isimler[(i / sifatlar.length) % isimler.length] + " #" + i;
-                String kitapTuru = turler[i % turler.length];
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+			for (int i = 1; i <= count; i++) {
+			    String isbn = String.format("978%010d", i);
+			    String kitapAdi = kombinasyonlar.get(i - 1);
+			    String kitapTuru = turler[rand.nextInt(turler.length)];
 
-                ps.setString(1, isbn);
-                ps.setString(2, kitapAdi);
-                ps.setString(3, kitapTuru);
-                ps.setInt(4, rand.nextInt(80, 950));
-                ps.setInt(5, rand.nextInt(1950, 2027));
-                ps.setInt(6, rand.nextInt(1, 25));
-                ps.addBatch();
-                isbns.add(isbn);
+			    ps.setString(1, isbn);
+			    ps.setString(2, kitapAdi);
+			    ps.setString(3, kitapTuru);
+			    ps.setInt(4, rand.nextInt(80, 950));
+			    ps.setInt(5, rand.nextInt(1950, 2027));
+			    ps.setInt(6, rand.nextInt(1, 25));
+			    ps.addBatch();
+			    isbns.add(isbn);
 
-                if (i % BATCH_SIZE == 0) ps.executeBatch();
-            }
-            ps.executeBatch();
-        }
-        return isbns;
+			    if (i % BATCH_SIZE == 0) ps.executeBatch();
+			}
+			ps.executeBatch();
+		}
+		return isbns;
     }
 
     private static List<String> seedKullanicilar(Connection conn, int count) throws SQLException {
@@ -295,12 +356,13 @@ public class DatabaziUretici {
                           "Berk", "Dilara", "Sinan", "Nazlı", "Tolga", "Hande", "Umut", "Gizem", "Onur", "Aslı",
                           "Emre", "Melih Efe", "Mehmet Efe", "Mesut Barbaros", "Osman", "Mehmet Alp", "Furkan",
                           "Ahmet Taha", "Juan", "Pablo", "Sedat", "Jonathan", "Jeff", "Joseph", "Kyle", "Elizabeth",
-                          "Perso"
+                          "Perso", "Yıldız", "İsmail", "Hakan"
         };
+        
         String[] soyadlar = {"Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Öztürk", "Aydın", "Arslan", "Doğan",
                              "Oğuzoğulları", "Yıldırımoğulları", "Kayaoğulları", "Mehmetoğulları", "Karaduman", "Karadoğan",
                              "Darksmoke", "Popsmoke", "Jackson", "Brown", "Brown Jr.", "Köş", "Escobar", "Saraç", "Peker",
-                             "Kuru", "Oğuz Tekin", "Uzunpostalcı", "Kılınç", "Tursun", "Dursun", "Joestar", "Nabir"
+                             "Kuru", "Uzunpostalcı", "Kılınç", "Tursun", "Dursun", "Joestar", "Nabir", "Kuru Jr.", "Gergin"
         };
 
         String sql = "INSERT IGNORE INTO KULLANICI (kullaniciAdi, gercekAdi, sifre, yetkiSeviyesi, okurYasi, TCNO) " +
@@ -333,30 +395,30 @@ public class DatabaziUretici {
     // =========================================================================
     // 2. JUNCTION & TRANSACTIONAL TABLES
     // =========================================================================
+	
+	public static void seedDependentTables(Connection conn, MasterKeys keys) throws SQLException {
+		boolean previousAutoCommit = conn.getAutoCommit();
+		conn.setAutoCommit(false);
 
-    public static void seedDependentTables(Connection conn, MasterKeys keys) throws SQLException {
-        boolean previousAutoCommit = conn.getAutoCommit();
-        conn.setAutoCommit(false);
+		try {
+		    int yazariOlmaRows = seedYazariOlma(conn, keys);
+		    int yayineviOlmaRows = seedYayineviOlma(conn, keys);
+		    int degerlendirmeRows = seedDegerlendirmeler(conn, keys);
+		    List<String[]> bookLibraryPairs = seedKutuphaneBulunma(conn, keys, 2, 2); // 2 random libraries, 2 copies each
+		    int ariyetRows = seedAriyet(conn, keys, bookLibraryPairs);
 
-        try {
-            int yazariOlmaRows = seedYazariOlma(conn, keys);
-            int yayineviOlmaRows = seedYayineviOlma(conn, keys);
-            int degerlendirmeRows = seedDegerlendirmeler(conn, keys);
-            int kutuphaneBulunmaRows = seedKutuphaneBulunma(conn, keys, 2); // 2 copies per book-library pair
-            int ariyetRows = seedAriyet(conn, keys);
-
-            conn.commit();
-            System.out.printf(
-                "Dependent tables seeded: YAZARI_OLMA=%d, YAYINEVI_OLMA=%d, DEGERLENDIRME=%d, KUTUPHANE_BULUNMA=%d, ARIYET=%d.%n",
-                yazariOlmaRows, yayineviOlmaRows, degerlendirmeRows, kutuphaneBulunmaRows, ariyetRows
-            );
-        } catch (SQLException e) {
-            conn.rollback();
-            throw e;
-        } finally {
-            conn.setAutoCommit(previousAutoCommit);
-        }
-    }
+		    conn.commit();
+		    System.out.printf(
+		        "Dependent tables seeded: YAZARI_OLMA=%d, YAYINEVI_OLMA=%d, DEGERLENDIRME=%d, KUTUPHANE_BULUNMA=%d, ARIYET=%d.%n",
+		        yazariOlmaRows, yayineviOlmaRows, degerlendirmeRows, bookLibraryPairs.size() * 2, ariyetRows
+		    );
+		} catch (SQLException e) {
+		    conn.rollback();
+		    throw e;
+		} finally {
+		    conn.setAutoCommit(previousAutoCommit);
+		}
+	}
 
     // 5,000 books x 1 author = 5,000 rows
     private static int seedYazariOlma(Connection conn, MasterKeys keys) throws SQLException {
@@ -427,53 +489,58 @@ public class DatabaziUretici {
         return totalRows;
     }
 
-    // 5,000 books x 50 libraries x 2 copies = 500,000 rows
-    private static int seedKutuphaneBulunma(Connection conn, MasterKeys keys, int copiesPerLibrary) throws SQLException {
-        String sql = "INSERT IGNORE INTO KUTUPHANE_BULUNMA (kitapISBN, kutuphaneNumarasi, kopyaNumarasi) VALUES (?, ?, ?)";
-        int totalRows = 0;
+	// 5,000 books x 2 random libraries x 2 copies = 20,000 rows
+	private static List<String[]> seedKutuphaneBulunma(Connection conn, MasterKeys keys, int librariesPerBook, int copiesPerLibrary) throws SQLException {
+		String sql = "INSERT IGNORE INTO KUTUPHANE_BULUNMA (kitapISBN, kutuphaneNumarasi, kopyaNumarasi) VALUES (?, ?, ?)";
+		List<String[]> pairs = new ArrayList<>(keys.kitapIsbns.size() * librariesPerBook);
+		List<Integer> shuffledLibraries = new ArrayList<>(keys.kutuphaneIds);
+		java.util.Random rand = new java.util.Random(46);
+		int totalRows = 0;
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (String isbn : keys.kitapIsbns) {
-                for (int kutuphaneId : keys.kutuphaneIds) {
-                    for (int kopyaNo = 1; kopyaNo <= copiesPerLibrary; kopyaNo++) {
-                        ps.setString(1, isbn);
-                        ps.setInt(2, kutuphaneId);
-                        ps.setInt(3, kopyaNo);
-                        ps.addBatch();
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		    for (String isbn : keys.kitapIsbns) {
+		        Collections.shuffle(shuffledLibraries, rand);
+		        for (int l = 0; l < librariesPerBook; l++) {
+		            int kutuphaneId = shuffledLibraries.get(l);
+		            pairs.add(new String[]{isbn, String.valueOf(kutuphaneId)});
 
-                        if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
-                    }
-                }
-            }
-            ps.executeBatch();
-        }
-        return totalRows;
-    }
+		            for (int kopyaNo = 1; kopyaNo <= copiesPerLibrary; kopyaNo++) {
+		                ps.setString(1, isbn);
+		                ps.setInt(2, kutuphaneId);
+		                ps.setInt(3, kopyaNo);
+		                ps.addBatch();
 
-    // 5,000 books x 50 libraries x copy #1 = 250,000 active loans (copy #2 remains on shelf)
-    private static int seedAriyet(Connection conn, MasterKeys keys) throws SQLException {
-        String sql = "INSERT IGNORE INTO ARIYET (kitapISBN, kopyaNumarasi, kutuphaneNumarasi, kullaniciAdi) VALUES (?, ?, ?, ?)";
-        int totalRows = 0;
-        int userCount = keys.kullaniciAdlari.size();
+		                if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
+		            }
+		        }
+		    }
+		    ps.executeBatch();
+		}
+		return pairs;
+	}
+    
+	// 10,000 book-library pairs x copy #1 = 10,000 active loans (copy #2 remains on shelf)
+	private static int seedAriyet(Connection conn, MasterKeys keys, List<String[]> bookLibraryPairs) throws SQLException {
+		String sql = "INSERT IGNORE INTO ARIYET (kitapISBN, kopyaNumarasi, kutuphaneNumarasi, kullaniciAdi) VALUES (?, ?, ?, ?)";
+		int totalRows = 0;
+		int userCount = keys.kullaniciAdlari.size();
 
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            for (int b = 0; b < keys.kitapIsbns.size(); b++) {
-                String isbn = keys.kitapIsbns.get(b);
-                for (int l = 0; l < keys.kutuphaneIds.size(); l++) {
-                    int kutuphaneId = keys.kutuphaneIds.get(l);
-                    String kullaniciAdi = keys.kullaniciAdlari.get((b + l) % userCount);
+		try (PreparedStatement ps = conn.prepareStatement(sql)) {
+		    for (int i = 0; i < bookLibraryPairs.size(); i++) {
+		        String isbn = bookLibraryPairs.get(i)[0];
+		        int kutuphaneId = Integer.parseInt(bookLibraryPairs.get(i)[1]);
+		        String kullaniciAdi = keys.kullaniciAdlari.get(i % userCount);
 
-                    ps.setString(1, isbn);
-                    ps.setInt(2, 1); // Copy #1 is guaranteed to exist in KUTUPHANE_BULUNMA
-                    ps.setInt(3, kutuphaneId);
-                    ps.setString(4, kullaniciAdi);
-                    ps.addBatch();
+		        ps.setString(1, isbn);
+		        ps.setInt(2, 1); // Copy #1 is guaranteed to exist in KUTUPHANE_BULUNMA
+		        ps.setInt(3, kutuphaneId);
+		        ps.setString(4, kullaniciAdi);
+		        ps.addBatch();
 
-                    if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
-                }
-            }
-            ps.executeBatch();
-        }
-        return totalRows;
-    }
+		        if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
+		    }
+		    ps.executeBatch();
+		}
+		return totalRows;
+	}
 }

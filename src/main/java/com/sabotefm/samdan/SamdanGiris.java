@@ -37,7 +37,7 @@ public class SamdanGiris {
                 TextColor.ANSI.MAGENTA
             );
             
-            TextColor araplanRengi = new TextColor.RGB(255, 90, 90);
+            TextColor araplanRengi = new TextColor.RGB(0, 150, 150);
             
            	MultiWindowTextGUI gui = new MultiWindowTextGUI(screen, new DefaultWindowManager(), new EmptySpace(araplanRengi));
             BasicWindow window = new BasicWindow("Şamdan - Giriş Sayfası");
@@ -57,19 +57,28 @@ public class SamdanGiris {
 			
 			mainPanel.addComponent(kullaniciAdiTextBox.withBorder(Borders.singleLine("Kullanıcı Adı")));
 			mainPanel.addComponent(sifreTextBox.withBorder(Borders.singleLine("Şifre")));
-            mainPanel.addComponent(new Button("Giriş", () -> SamdanMechanic.loginToSamdan(gui, kullaniciAdiTextBox.getText(), sifreTextBox.getText())));
+            mainPanel.addComponent(new Button("Giriş", () -> {
+				gui.removeWindow(window);
+				SamdanMechanic.loginToSamdan(gui, kullaniciAdiTextBox.getText(), sifreTextBox.getText());
+				gui.addWindow(window);
+			}));
 			
             
             //Zemin Panel
-            Panel zeminPanel = new Panel(new GridLayout(3));
+            Panel zeminPanel = new Panel(new GridLayout(1));
             mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));
-            zeminPanel.addComponent(new Button("Programı Kapat", window::close));
+            zeminPanel.addComponent(new Button("Programı Kapat", () -> {
+				try {
+					gui.getScreen().stopScreen();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+				System.exit(0);
+			}));
             mainPanel.addComponent(zeminPanel);
 
             window.setComponent(mainPanel);
             gui.addWindowAndWait(window);
-
-            screen.stopScreen();
         } catch (IOException e) {
             e.printStackTrace();
         }
