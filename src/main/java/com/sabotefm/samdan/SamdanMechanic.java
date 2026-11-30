@@ -805,7 +805,7 @@ public class SamdanMechanic {
 
     public static void addNewBook(WindowBasedTextGUI gui, String kitapISBN, String kitapAdi, String kitapTuru,
             String kitapSayfaSayisi, String kitapCikisYili, String kitapBaskiSayisi, String yazarNumarasi,
-            String yayineviNumarasi, String kutuphaneNumarasi) {
+            String yayineviNumarasi, String kutuphaneNumarasi, String eklenecekKitapSayisi) {
         // Function to add new book to database
 
         try {
@@ -829,7 +829,8 @@ public class SamdanMechanic {
             ps.close();
 
             int existingKOPYAs = 0;
-
+			
+			//Hâlihazırda kaç kitap olduğunu hesaplama
             PreparedStatement psCount = con.prepareStatement(
                     "SELECT COUNT(*) FROM KUTUPHANE_BULUNMA WHERE kitapISBN = ?;");
 
@@ -840,13 +841,25 @@ public class SamdanMechanic {
                     existingKOPYAs = rs.getInt(1);
                 }
             }
+            catch (Exception e){
+				existingKOPYAs = 0;
+			}
+            
+            int yeniEklenecekKopyaSayisi = 0;
+            
+			try {
+			   yeniEklenecekKopyaSayisi = Integer.parseInt(eklenecekKitapSayisi);
+			}
+			catch (NumberFormatException e) {
+			   yeniEklenecekKopyaSayisi = 0;
+			}
 
             // KUTUPHANE_BULUNMA için entity oluştur
             PreparedStatement ps2 = con.prepareStatement(
                     "INSERT INTO KUTUPHANE_BULUNMA (kitapISBN, kopyaNumarasi, kutuphaneNumarasi) " +
                             "VALUES (?, ?, ?)");
 
-            for (int i = 1 + existingKOPYAs; i <= 10 + existingKOPYAs; i++) {
+            for (int i = 1 + existingKOPYAs; i <= yeniEklenecekKopyaSayisi + existingKOPYAs; i++) {
                 ps2.setString(1, kitapISBN);
                 ps2.setInt(2, i);
                 ps2.setInt(3, Integer.parseInt(kutuphaneNumarasi));
@@ -1052,11 +1065,36 @@ public class SamdanMechanic {
 
         popUpMakerOK(gui, "Başarılı", "Seçilen kitap (ISBN: " + kitapISBN + ") iade edilmiştir.");
     }
+    
+    public static void getWhoBorrowed(WindowBasedTextGUI gui, TableModel<String> tableModel, String selectedIsbn, String kutuphaneNumarasi) {
+    tableModel.clear();
 
-    public static String getWhoBorrowed(WindowBasedTextGUI gui, String selectedIsbn) {
-        // Kitap kimde
-        return "Yok";
+    try {
+        establishConnection();
+
+        String query = """
+                SELECT K.kitapAdi, KP.kutuphaneAdi, U.gercekAdi, U.kullaniciAdi
+                FROM ARIYET A
+                INNER JOIN KITAP K ON A.kitapISBN = K.kitapISBN
+                INNER JOIN KUTUPHANE KP ON A.kutuphaneNumarasi = KP.kutuphaneNumarasi
+                INNER JOIN KULLANICI U ON A.kullaniciAdi = U.kullaniciAdi
+                WHERE A.kitapISBN = ? AND KP.kutuphaneNumarasi = ?;""";
+
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setString(1, selectedIsbn);
+            ps.setString(2, kutuphaneNumarasi);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    tableModel.addRow(rs.getString("kitapAdi"), rs.getString("kutuphaneAdi"), rs.getString("gercekAdi"), rs.getString("kullaniciAdi"));
+                }
+            }
+        }
+    } catch (SQLException e) {
+        String SQL_STATE = e.getSQLState();
+        popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
     }
+	}
 
     public static void accessAdminPage(WindowBasedTextGUI gui) {
         if (SamdanMechanic.getAuthorization().equals("Gorevli")) {

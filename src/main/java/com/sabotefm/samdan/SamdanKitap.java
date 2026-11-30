@@ -128,11 +128,66 @@ public class SamdanKitap {
 		mainPanel.addComponent(informationPanel);
 		
 		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));
+			
 		
-		Panel ariyetPanel = new Panel(new GridLayout(1));
-		new Label("Kitabı Ariyeten Alan: " + SamdanMechanic.getWhoBorrowed(gui, selectedIsbn)).addTo(ariyetPanel);
 		
-		mainPanel.addComponent(ariyetPanel);
+		Table<String> ratingsTable = new Table<>("[ ]", "Kitap Adı", "Kütüphane Adı", "Ariyetçinin Gerçek Adı", "Ariyetçinin Kullanıcı Adı");
+		ratingsTable.setVisibleRows(6);
+		TableModel<String> tableModel = ratingsTable.getTableModel();
+
+		// Track the explicitly selected row index (-1 means none selected yet)
+		final int[] confirmedSelectedRow = {-1};
+
+		// Helper to load and format table data with the [ ] selection column
+		Runnable loadAndFormatArchive = () -> {
+			tableModel.clear();
+			Table<String> tempTable = new Table<>("Kitap Adı", "Kütüphane Adı", "Ariyetçinin Gerçek Adı", "Ariyetçinin Kullanıcı Adı");
+			SamdanMechanic.getWhoBorrowed(gui, tempTable.getTableModel(), selectedIsbn, SamdanMechanic.getLibraryNumber(gui, selectedIsbn));
+			
+			for (int i = 0; i < tempTable.getTableModel().getRowCount(); i++) {
+				List<String> srcRow = tempTable.getTableModel().getRow(i);
+				List<String> newRow = new ArrayList<>();
+				newRow.add("[ ]");
+				newRow.addAll(srcRow);
+				tableModel.addRow(newRow.toArray(new String[0]));
+			}
+			confirmedSelectedRow[0] = -1;
+		};
+
+		loadAndFormatArchive.run();
+
+		// Helper to update selection indicators based on the confirmed selection
+		Runnable updateSelectionIndicators = () -> {
+			int currentHighlight = ratingsTable.getSelectedRow();
+			// If the user hits enter or explicitly interacts, we can lock in the highlighted row
+			if (currentHighlight >= 0) {
+				confirmedSelectedRow[0] = currentHighlight;
+			}
+
+			for (int i = 0; i < tableModel.getRowCount(); i++) {
+				String indicator = (i == confirmedSelectedRow[0] && confirmedSelectedRow[0] >= 0) ? "[*]" : "[ ]";
+				if (tableModel.getColumnCount() > 0) {
+					tableModel.setCell(0, i, indicator);
+				}
+			}
+		};
+
+		// When user presses Enter or triggers selection action on a row
+		ratingsTable.setSelectAction(() -> {
+			int currentHighlight = ratingsTable.getSelectedRow();
+			if (currentHighlight >= 0) {
+				confirmedSelectedRow[0] = currentHighlight;
+				updateSelectionIndicators.run();
+			}
+		});
+		
+		updateSelectionIndicators.run();
+		
+		mainPanel.addComponent(ratingsTable.withBorder(Borders.singleLine("Kitabı Ariyeten Alanlar Tablosu")));
+		
+		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));
+		
+		
 		
 		//Zemin Panel
 		Panel zeminPanel = new Panel(new GridLayout(1));

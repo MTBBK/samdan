@@ -142,8 +142,12 @@ public class SamdanYonetici {
 		kutuphaneNumarasiTextBox.setValidationPattern(Pattern.compile("^[0-9]{0,13}$"));
 		kitapOzellikleriPanel.addComponent(kutuphaneNumarasiTextBox.withBorder(Borders.singleLine("Kütüphane Numarası")));
 		
+		TextBox eklenecekKitapSayisiTextBox = new TextBox(new TerminalSize(40, 1));
+		eklenecekKitapSayisiTextBox.setValidationPattern(Pattern.compile("^[0-9]{0,5}$"));
+		kitapOzellikleriPanel.addComponent(eklenecekKitapSayisiTextBox.withBorder(Borders.singleLine("Eklenecek Kitap Sayısı")));
+		
 		//Yeni Kitap Ekle Butonu
-		kitapOzellikleriPanel.addComponent(new Button("Yeni Kitabı Ekle", () -> SamdanMechanic.addNewBook(gui, kitapISBNTextBox.getTextOrDefault("0"), kitapAdiTextBox.getTextOrDefault("0"), secilmisKitapTuru, kitapSayfaSayisiTextBox.getTextOrDefault("0"), kitapCikisYiliTextBox.getTextOrDefault("0"), kitapBaskiSayisiTextBox.getTextOrDefault("0"), yazarNumarasiTextBox.getTextOrDefault("0"), yayineviNumarasiTextBox.getTextOrDefault("0"), kutuphaneNumarasiTextBox.getTextOrDefault("0"))));
+		kitapOzellikleriPanel.addComponent(new Button("Yeni Kitabı Ekle", () -> SamdanMechanic.addNewBook(gui, kitapISBNTextBox.getTextOrDefault("0"), kitapAdiTextBox.getTextOrDefault("0"), secilmisKitapTuru, kitapSayfaSayisiTextBox.getTextOrDefault("0"), kitapCikisYiliTextBox.getTextOrDefault("0"), kitapBaskiSayisiTextBox.getTextOrDefault("0"), yazarNumarasiTextBox.getTextOrDefault("0"), yayineviNumarasiTextBox.getTextOrDefault("0"), kutuphaneNumarasiTextBox.getTextOrDefault("0"), eklenecekKitapSayisiTextBox.getTextOrDefault("0"))));
 		
 		
 		
