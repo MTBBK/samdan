@@ -401,22 +401,26 @@ public class DatabaziUretici {
 		conn.setAutoCommit(false);
 
 		try {
-		    int yazariOlmaRows = seedYazariOlma(conn, keys);
-		    int yayineviOlmaRows = seedYayineviOlma(conn, keys);
-		    int degerlendirmeRows = seedDegerlendirmeler(conn, keys);
-		    List<String[]> bookLibraryPairs = seedKutuphaneBulunma(conn, keys, 2, 2); // 2 random libraries, 2 copies each
-		    int ariyetRows = seedAriyet(conn, keys, bookLibraryPairs);
+			int librariesPerBook = 2;
+			int copiesPerLibrary = 5;      // 5 copies of each book per library
+			int borrowedCopiesPerPair = 3; // 3 different users borrow copies #1, #2, #3 (copies #4 and #5 stay on shelf)
 
-		    conn.commit();
-		    System.out.printf(
-		        "Dependent tables seeded: YAZARI_OLMA=%d, YAYINEVI_OLMA=%d, DEGERLENDIRME=%d, KUTUPHANE_BULUNMA=%d, ARIYET=%d.%n",
-		        yazariOlmaRows, yayineviOlmaRows, degerlendirmeRows, bookLibraryPairs.size() * 2, ariyetRows
-		    );
+			int yazariOlmaRows = seedYazariOlma(conn, keys);
+			int yayineviOlmaRows = seedYayineviOlma(conn, keys);
+			int degerlendirmeRows = seedDegerlendirmeler(conn, keys);
+			List<String[]> bookLibraryPairs = seedKutuphaneBulunma(conn, keys, librariesPerBook, copiesPerLibrary);
+			int ariyetRows = seedAriyet(conn, keys, bookLibraryPairs, borrowedCopiesPerPair);
+
+			conn.commit();
+			System.out.printf(
+			    "Dependent tables seeded: YAZARI_OLMA=%d, YAYINEVI_OLMA=%d, DEGERLENDIRME=%d, KUTUPHANE_BULUNMA=%d, ARIYET=%d.%n",
+			    yazariOlmaRows, yayineviOlmaRows, degerlendirmeRows, bookLibraryPairs.size() * copiesPerLibrary, ariyetRows
+			);
 		} catch (SQLException e) {
-		    conn.rollback();
-		    throw e;
+			conn.rollback();
+			throw e;
 		} finally {
-		    conn.setAutoCommit(previousAutoCommit);
+			conn.setAutoCommit(previousAutoCommit);
 		}
 	}
 
@@ -478,7 +482,7 @@ public class DatabaziUretici {
                     ps.setString(1, isbn);
                     ps.setString(2, keys.kullaniciAdlari.get(j));
                     ps.setString(3, yorumHavuzu[(i + j) % yorumHavuzu.length]);
-                    ps.setInt(4, (i + j) % 11); // Satisfies CHECK (puan BETWEEN 0 AND 10)
+                    ps.setInt(4, ((i + j) % 10) + 1); // Satisfies CHECK (puan BETWEEN 0 AND 10)
                     ps.addBatch();
 
                     if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
@@ -519,8 +523,8 @@ public class DatabaziUretici {
 		return pairs;
 	}
     
-	// 10,000 book-library pairs x copy #1 = 10,000 active loans (copy #2 remains on shelf)
-	private static int seedAriyet(Connection conn, MasterKeys keys, List<String[]> bookLibraryPairs) throws SQLException {
+	// 10,000 book-library pairs x 3 borrowed copies = 30,000 active loans
+	private static int seedAriyet(Connection conn, MasterKeys keys, List<String[]> bookLibraryPairs, int borrowedCopiesPerPair) throws SQLException {
 		String sql = "INSERT IGNORE INTO ARIYET (kitapISBN, kopyaNumarasi, kutuphaneNumarasi, kullaniciAdi) VALUES (?, ?, ?, ?)";
 		int totalRows = 0;
 		int userCount = keys.kullaniciAdlari.size();
@@ -529,15 +533,18 @@ public class DatabaziUretici {
 		    for (int i = 0; i < bookLibraryPairs.size(); i++) {
 		        String isbn = bookLibraryPairs.get(i)[0];
 		        int kutuphaneId = Integer.parseInt(bookLibraryPairs.get(i)[1]);
-		        String kullaniciAdi = keys.kullaniciAdlari.get(i % userCount);
 
-		        ps.setString(1, isbn);
-		        ps.setInt(2, 1); // Copy #1 is guaranteed to exist in KUTUPHANE_BULUNMA
-		        ps.setInt(3, kutuphaneId);
-		        ps.setString(4, kullaniciAdi);
-		        ps.addBatch();
+		        for (int kopyaNo = 1; kopyaNo <= borrowedCopiesPerPair; kopyaNo++) {
+		            String kullaniciAdi = keys.kullaniciAdlari.get((i * borrowedCopiesPerPair + (kopyaNo - 1)) % userCount);
 
-		        if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
+		            ps.setString(1, isbn);
+		            ps.setInt(2, kopyaNo);
+		            ps.setInt(3, kutuphaneId);
+		            ps.setString(4, kullaniciAdi);
+		            ps.addBatch();
+
+		            if (++totalRows % BATCH_SIZE == 0) ps.executeBatch();
+		        }
 		    }
 		    ps.executeBatch();
 		}

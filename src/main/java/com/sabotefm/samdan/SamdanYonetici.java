@@ -44,7 +44,7 @@ public class SamdanYonetici {
 		kitapOduncVerPanel.addComponent(kitapISBNOduncTextBox.withBorder(Borders.singleLine("ISBN")));
 		
 		TextBox kullaniciAdiOduncTextBox = new TextBox(new TerminalSize(40, 1));
-		kullaniciAdiOduncTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ]{0,30}$"));
+		kullaniciAdiOduncTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ -]{0,30}$"));
 		kitapOduncVerPanel.addComponent(kullaniciAdiOduncTextBox.withBorder(Borders.singleLine("Kullanıcı Adı")));
 		
 		TextBox kutuphaneNumarasiOduncTextBox = new TextBox(new TerminalSize(40, 1));
@@ -62,7 +62,7 @@ public class SamdanYonetici {
 		kitapIadeVerPanel.addComponent(kitapISBNIadeTextBox.withBorder(Borders.singleLine("ISBN")));
 		
 		TextBox kullaniciAdiIadeTextBox = new TextBox(new TerminalSize(40, 1));
-		kullaniciAdiIadeTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ]{0,30}$"));
+		kullaniciAdiIadeTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ -]{0,30}$"));
 		kitapIadeVerPanel.addComponent(kullaniciAdiIadeTextBox.withBorder(Borders.singleLine("Kullanıcı Adı")));
 		
 		TextBox kutuphaneNumarasiIadeTextBox = new TextBox(new TerminalSize(40, 1));
@@ -82,7 +82,7 @@ public class SamdanYonetici {
 		kitapOzellikleriPanel.addComponent(kitapISBNTextBox.withBorder(Borders.singleLine("ISBN")));
 		
 		TextBox kitapAdiTextBox = new TextBox(new TerminalSize(40, 1));
-		kitapAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ]{0,30}$"));
+		kitapAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ?'ıüğşçö-]{0,30}$"));
 		kitapOzellikleriPanel.addComponent(kitapAdiTextBox.withBorder(Borders.singleLine("Kitap Adı")));
 		
 		
@@ -112,8 +112,6 @@ public class SamdanYonetici {
 		kitapTuruComboBox.addItem("Deneme");
 		kitapTuruComboBox.addItem("Bilim");
 		String kitapTurleri[] = {"Tarih", "Bilimkurgu", "İş Kitapları", "Dil Öğrenimi", "Çocuk", "Macera", "Gizem", "Korku", "Romantizm", "Grafik Roman", "Biyografi", "Otobiyografi", "Yemek", "Şiir", "Kılavuz", "Seyahat", "Albüm", "Deneme", "Bilim"};
-		int seciliKitapTuru = kitapTuruComboBox.getSelectedIndex();
-		String secilmisKitapTuru = kitapTurleri[seciliKitapTuru];
 		kitapTuruPanel.addComponent(kitapTuruComboBox);
 		
 		kitapOzellikleriPanel.addComponent(kitapTuruPanel);
@@ -147,7 +145,11 @@ public class SamdanYonetici {
 		kitapOzellikleriPanel.addComponent(eklenecekKitapSayisiTextBox.withBorder(Borders.singleLine("Eklenecek Kitap Sayısı")));
 		
 		//Yeni Kitap Ekle Butonu
-		kitapOzellikleriPanel.addComponent(new Button("Yeni Kitabı Ekle", () -> SamdanMechanic.addNewBook(gui, kitapISBNTextBox.getTextOrDefault("0"), kitapAdiTextBox.getTextOrDefault("0"), secilmisKitapTuru, kitapSayfaSayisiTextBox.getTextOrDefault("0"), kitapCikisYiliTextBox.getTextOrDefault("0"), kitapBaskiSayisiTextBox.getTextOrDefault("0"), yazarNumarasiTextBox.getTextOrDefault("0"), yayineviNumarasiTextBox.getTextOrDefault("0"), kutuphaneNumarasiTextBox.getTextOrDefault("0"), eklenecekKitapSayisiTextBox.getTextOrDefault("0"))));
+		kitapOzellikleriPanel.addComponent(new Button("Yeni Kitabı Ekle", () -> {
+			int seciliKitapTuru = kitapTuruComboBox.getSelectedIndex();
+			String secilmisKitapTuru = kitapTurleri[seciliKitapTuru];
+			SamdanMechanic.addNewBook(gui, kitapISBNTextBox.getTextOrDefault("0"), kitapAdiTextBox.getTextOrDefault("0"), secilmisKitapTuru, kitapSayfaSayisiTextBox.getTextOrDefault("0"), kitapCikisYiliTextBox.getTextOrDefault("0"), kitapBaskiSayisiTextBox.getTextOrDefault("0"), yazarNumarasiTextBox.getTextOrDefault("0"), yayineviNumarasiTextBox.getTextOrDefault("0"), kutuphaneNumarasiTextBox.getTextOrDefault("0"), eklenecekKitapSayisiTextBox.getTextOrDefault("0"));
+			}));
 		
 		
 		
@@ -156,11 +158,11 @@ public class SamdanYonetici {
 		Panel kullanıcıOzellikleriPanel = new Panel(new GridLayout(3));
 		
 		TextBox kullaniciAdiTextBox = new TextBox(new TerminalSize(40, 1));
-		kullaniciAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ]{0,30}$"));
+		kullaniciAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ -]{0,30}$"));
 		kullanıcıOzellikleriPanel.addComponent(kullaniciAdiTextBox.withBorder(Borders.singleLine("Kullanıcı Adı")));
 		
 		TextBox gercekAdiTextBox = new TextBox(new TerminalSize(40, 1));
-		gercekAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z ]{0,30}$"));
+		gercekAdiTextBox.setValidationPattern(Pattern.compile("^[a-zA-Z0-9 'ıüğşçö-]{0,30}$"));
 		kullanıcıOzellikleriPanel.addComponent(gercekAdiTextBox.withBorder(Borders.singleLine("Gerçek Ad")));
 		
 		TextBox sifreTextBox = new TextBox(new TerminalSize(40, 1));
@@ -178,8 +180,6 @@ public class SamdanYonetici {
 		yetkiSeviyeleriComboBox.addItem("Okur");
 		yetkiSeviyeleriComboBox.addItem("Gorevli");
 		String yetkiSeviyeleri[] = {"Okur", "Gorevli"};
-		int seciliYetkiSeviyesi = yetkiSeviyeleriComboBox.getSelectedIndex();
-		String secilmisYetkiSeviyesi = yetkiSeviyeleri[seciliYetkiSeviyesi];
 		yetkiSeviyesiPanel.addComponent(yetkiSeviyeleriComboBox);
 		
 		kullanıcıOzellikleriPanel.addComponent(yetkiSeviyesiPanel);
@@ -194,8 +194,12 @@ public class SamdanYonetici {
 		kullanıcıOzellikleriPanel.addComponent(TCNOTextBox.withBorder(Borders.singleLine("T.C. NO")));
 		
 		//Yeni Kullanıcı Ekle Butonu
-		kullanıcıOzellikleriPanel.addComponent(new Button("Yeni Kullanıcıyı Ekle", () -> SamdanMechanic.addNewUser(gui, kullaniciAdiTextBox.getTextOrDefault("0"), gercekAdiTextBox.getTextOrDefault("0"), sifreTextBox.getTextOrDefault("0"), secilmisYetkiSeviyesi, okurYasiTextBox.getTextOrDefault("0"), TCNOTextBox.getTextOrDefault("0"))));
-		
+		kullanıcıOzellikleriPanel.addComponent(new Button("Yeni Kullanıcıyı Ekle", () -> {
+			int seciliYetkiSeviyesi = yetkiSeviyeleriComboBox.getSelectedIndex();
+			String secilmisYetkiSeviyesi = yetkiSeviyeleri[seciliYetkiSeviyesi];
+			SamdanMechanic.addNewUser(gui, kullaniciAdiTextBox.getTextOrDefault("0"), gercekAdiTextBox.getTextOrDefault("0"), sifreTextBox.getTextOrDefault("0"), secilmisYetkiSeviyesi, okurYasiTextBox.getTextOrDefault("0"), TCNOTextBox.getTextOrDefault("0"));
+			}));
+			
 		new Label("Kitap Ödünç Ver: ").addTo(mainPanel);
 		mainPanel.addComponent(kitapOduncVerPanel);
 		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));

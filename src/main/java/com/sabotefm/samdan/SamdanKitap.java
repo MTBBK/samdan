@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 public class SamdanKitap {
 
-    public static void showKitap(WindowBasedTextGUI gui, String selectedIsbn) {
+    public static void showKitap(WindowBasedTextGUI gui, String selectedIsbn, String selectedLibraryNumber) {
 		SimpleTheme customTheme = SimpleTheme.makeTheme(
 			true,
 			TextColor.ANSI.YELLOW_BRIGHT,
@@ -97,19 +97,19 @@ public class SamdanKitap {
 		Panel sixthPanel = new Panel();
 		sixthPanel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
 		new Label("Kütüphane").addTo(sixthPanel);
-		new Label(SamdanMechanic.getLibraryName(gui, selectedIsbn)).addTo(sixthPanel);
+		new Label(SamdanMechanic.getLibraryName(gui, selectedIsbn, SamdanMechanic.getCopyNumber(gui, selectedIsbn, selectedLibraryNumber))).addTo(sixthPanel);
 		sixthPanel.addComponent(new Separator(Direction.HORIZONTAL));
 		
 		Panel eleventhPanel = new Panel();
 		eleventhPanel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
 		new Label("Kütüphane Numarası").addTo(eleventhPanel);
-		new Label(SamdanMechanic.getLibraryNumber(gui, selectedIsbn)).addTo(eleventhPanel);
+		new Label(SamdanMechanic.getLibraryNumber(gui, selectedIsbn, SamdanMechanic.getCopyNumber(gui, selectedIsbn, selectedLibraryNumber))).addTo(eleventhPanel);
 		eleventhPanel.addComponent(new Separator(Direction.HORIZONTAL));
 		
 		Panel twelvthPanel = new Panel();
 		twelvthPanel.setLayoutManager(new LinearLayout(Direction.VERTICAL));
 		new Label("Kütüphane Konumu").addTo(twelvthPanel);
-		new Label(SamdanMechanic.getLibraryLocation(gui, selectedIsbn)).addTo(twelvthPanel);
+		new Label(SamdanMechanic.getLibraryLocation(gui, selectedIsbn, SamdanMechanic.getCopyNumber(gui, selectedIsbn, selectedLibraryNumber))).addTo(twelvthPanel);
 		twelvthPanel.addComponent(new Separator(Direction.HORIZONTAL));
 		
 		informationPanel.addComponent(firstPanel);
@@ -142,7 +142,7 @@ public class SamdanKitap {
 		Runnable loadAndFormatArchive = () -> {
 			tableModel.clear();
 			Table<String> tempTable = new Table<>("Kitap Adı", "Kütüphane Adı", "Ariyetçinin Gerçek Adı", "Ariyetçinin Kullanıcı Adı");
-			SamdanMechanic.getWhoBorrowed(gui, tempTable.getTableModel(), selectedIsbn, SamdanMechanic.getLibraryNumber(gui, selectedIsbn));
+			SamdanMechanic.getWhoBorrowed(gui, tempTable.getTableModel(), selectedIsbn, selectedLibraryNumber);
 			
 			for (int i = 0; i < tempTable.getTableModel().getRowCount(); i++) {
 				List<String> srcRow = tempTable.getTableModel().getRow(i);

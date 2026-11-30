@@ -34,6 +34,33 @@ public class SamdanMechanic {
     public static String getAuthorization() {
         return authorisation;
     }
+    
+    // Real Name
+    public static String getRealName(WindowBasedTextGUI gui, String kullaniciAdi) {
+		try {
+			establishConnection();
+
+			String query = """
+					SELECT gercekAdi
+					FROM KULLANICI
+					WHERE kullaniciAdi = ?
+					LIMIT 1;""";
+
+			try (PreparedStatement ps = con.prepareStatement(query)) {
+				ps.setString(1, kullaniciAdi);
+
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						return rs.getString("gercekAdi");
+					}
+				}
+			}
+		} catch (SQLException e) {
+			popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+		}
+
+		return null;
+	}
 
     // Book ISBN
     public static String getISBN(WindowBasedTextGUI gui, String kitapAdi) {
@@ -154,66 +181,112 @@ public class SamdanMechanic {
 
         return null;
     }
+    
+    //Library Name
+    public static String getLibraryName(WindowBasedTextGUI gui, String selectedIsbn, String kopyaNumarasi) {
+		try {
+			establishConnection();
 
-    public static String getLibraryNumber(WindowBasedTextGUI gui, String selectedIsbn) {
-        // TODO
-        ResultSet rs = null;
+			String query = """
+					SELECT K.kutuphaneAdi
+					FROM KUTUPHANE_BULUNMA KB
+					INNER JOIN KUTUPHANE K ON KB.kutuphaneNumarasi = K.kutuphaneNumarasi
+					WHERE KB.kitapISBN = ? AND KB.kopyaNumarasi = ?
+					LIMIT 1;""";
 
-        try {
-            establishConnection();
+			try (PreparedStatement ps = con.prepareStatement(query)) {
+				ps.setString(1, selectedIsbn);
+				ps.setString(2, kopyaNumarasi);
 
-            Statement stmt = con.createStatement();
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						return rs.getString("kutuphaneAdi");
+					}
+				}
+			}
+		} catch (SQLException e) {
+			popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+		}
 
-            String query = """
-                    SELECT kutuphaneNumarasi
-                    FROM KUTUPHANE_BULUNMA
-                    WHERE kitapISBN='""" + selectedIsbn + "';";
+		return null;
+	}
 
-            rs = stmt.executeQuery(query);
-            String answer = null;
-            if (rs.next()) {
-                answer = rs.getString("kutuphaneNumarasi");
-            }
-            rs.close();
-            return answer;
+	//Library Number from ISBN and kopyaNumarasi
+	public static String getLibraryNumber(WindowBasedTextGUI gui, String selectedIsbn, String kopyaNumarasi) {
+		try {
+			establishConnection();
 
-        } catch (SQLException e) {
-            String SQL_STATE = e.getSQLState();
-            popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
-        }
+			String query = """
+					SELECT kutuphaneNumarasi
+					FROM KUTUPHANE_BULUNMA
+					WHERE kitapISBN = ? AND kopyaNumarasi = ?
+					LIMIT 1;""";
 
-        return null;
-    }
+			try (PreparedStatement ps = con.prepareStatement(query)) {
+				ps.setString(1, selectedIsbn);
+				ps.setString(2, kopyaNumarasi);
 
-    public static String getLibraryLocation(WindowBasedTextGUI gui, String selectedIsbn) {
-        // TODO
-        ResultSet rs = null;
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						return rs.getString("kutuphaneNumarasi");
+					}
+				}
+			}
+		} catch (SQLException e) {
+			popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+		}
 
-        try {
-            establishConnection();
+		return null;
+	}
+	
+	
+	//Library Number from kutuphaneAdi
+	public static String getLibraryNumberFromLibraryName(WindowBasedTextGUI gui, String kutuphaneAdi) {
+		try {
+			establishConnection();
+			String query = "SELECT kutuphaneNumarasi FROM KUTUPHANE WHERE kutuphaneAdi = ? LIMIT 1;";
+			try (PreparedStatement ps = con.prepareStatement(query)) {
+				ps.setString(1, kutuphaneAdi);
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						return rs.getString("kutuphaneNumarasi");
+					}
+				}
+			}
+		} catch (SQLException e) {
+			popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+		}
+		return "-";
+	}
 
-            Statement stmt = con.createStatement();
+	//Library Location
+	public static String getLibraryLocation(WindowBasedTextGUI gui, String selectedIsbn, String kopyaNumarasi) {
+		try {
+			establishConnection();
 
-            String query = """
-                    SELECT kutuphaneKonumu
-                    FROM KUTUPHANE_BULUNMA Y, KUTUPHANE K
-                    WHERE kitapISBN='""" + selectedIsbn + "' AND K.kutuphaneNumarasi=Y.kutuphaneNumarasi;";
+			String query = """
+					SELECT K.kutuphaneKonumu
+					FROM KUTUPHANE_BULUNMA KB
+					INNER JOIN KUTUPHANE K ON KB.kutuphaneNumarasi = K.kutuphaneNumarasi
+					WHERE KB.kitapISBN = ? AND KB.kopyaNumarasi = ?
+					LIMIT 1;""";
 
-            rs = stmt.executeQuery(query);
-            String answer = null;
-            if (rs.next()) {
-                answer = rs.getString("kutuphaneKonumu");
-            }
-            rs.close();
-            return answer;
+			try (PreparedStatement ps = con.prepareStatement(query)) {
+				ps.setString(1, selectedIsbn);
+				ps.setString(2, kopyaNumarasi);
 
-        } catch (SQLException e) {
-            String SQL_STATE = e.getSQLState();
-            popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
-        }
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						return rs.getString("kutuphaneKonumu");
+					}
+				}
+			}
+		} catch (SQLException e) {
+			popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+		}
 
-        return null;
-    }
+		return null;
+	}
 
     public static String getNumberOfPrint(WindowBasedTextGUI gui, String selectedIsbn) {
         // return "Osman Kuru'nun Hayatı";
@@ -341,37 +414,6 @@ public class SamdanMechanic {
         return null;
     }
 
-    // Library Name
-    public static String getLibraryName(WindowBasedTextGUI gui, String selectedIsbn) {
-        // return "İskenderiye Kütüphanesi";
-        ResultSet rs = null;
-
-        try {
-            establishConnection();
-
-            Statement stmt = con.createStatement();
-
-            String query = """
-                    SELECT kutuphaneAdi
-                    FROM KUTUPHANE_BULUNMA K, KUTUPHANE Y
-                    WHERE kitapISBN='""" + selectedIsbn + "' AND K.kutuphaneNumarasi=Y.kutuphaneNumarasi;";
-
-            rs = stmt.executeQuery(query);
-            String answer = null;
-            if (rs.next()) {
-                answer = rs.getString("kutuphaneAdi");
-            }
-            rs.close();
-            return answer;
-
-        } catch (SQLException e) {
-            String SQL_STATE = e.getSQLState();
-            popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
-        }
-
-        return null;
-    }
-
     // Book Type
     public static String getTypeName(WindowBasedTextGUI gui, String selectedIsbn) {
         // return "Roman";
@@ -462,6 +504,36 @@ public class SamdanMechanic {
 
         return "";
     }
+    
+    //O kütüphanedeki o ISBN numaralı kitap için herhangi bir kopya numarası
+    public static String getCopyNumber(WindowBasedTextGUI gui, String selectedIsbn, String kutuphaneNumarasi) {
+    try {
+        establishConnection();
+
+        String query = """
+                SELECT KB.kopyaNumarasi
+                FROM KUTUPHANE_BULUNMA KB
+                INNER JOIN KUTUPHANE K ON KB.kutuphaneNumarasi = K.kutuphaneNumarasi
+                WHERE KB.kitapISBN = ? AND K.kutuphaneNumarasi = ?
+                ORDER BY KB.kopyaNumarasi ASC
+                LIMIT 1;""";
+
+        try (PreparedStatement ps = con.prepareStatement(query)) {
+            ps.setString(1, selectedIsbn);
+            ps.setString(2, kutuphaneNumarasi);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("kopyaNumarasi");
+                }
+            }
+        }
+    } catch (SQLException e) {
+        popUpMakerOK(gui, "Error: " + e.getSQLState(), e.getMessage());
+    }
+
+    return null;
+}
 
     // Rating of a given user about given isbn's corresponding book
     public static int getRating(WindowBasedTextGUI gui, String selectedIsbn, String kullaniciAdi) {
@@ -561,10 +633,7 @@ public class SamdanMechanic {
                     WHERE kitapISBN='""" + selectedIsbn + "' AND kullaniciAdi='" + userName + "';";
             ;
             rs = stmt.executeQuery(searchQuery);
-            rs.next();
-            String userAnswer = rs.getString("kullaniciAdi");
-
-            if (null == userAnswer) {
+            if (!rs.next()) {
                 String insertQuery = """
                         INSERT INTO DEGERLENDIRME
                         VALUES ('""" + selectedIsbn + "', '" + userName + "', '" + evalution + "', '" + points + "');";
@@ -767,7 +836,7 @@ public class SamdanMechanic {
             if (!"0".equals(kutuphaneAdi)) {
                 cond += " AND KP.kutuphaneAdi LIKE '%" + kutuphaneAdi + "%'";
             }
-            if (!"Hepsi".equals(kitapTuru)) {
+            if (!"Hepsi".equals(kitapTuru) && !"Ara".equals(kitapTuru)) {
                 cond += " AND K.kitapTuru LIKE '%" + kitapTuru + "%'";
             }
             cond += "\nGROUP BY K.kitapISBN, K.kitapAdi, B.yazarAdi, Z.yayineviAdi, KP.kutuphaneAdi, K.kitapTuru, K.kitapSayfaSayisi";
@@ -1024,9 +1093,8 @@ public class SamdanMechanic {
         popUpMakerOK(gui, title, message);
     }
 
-    public static void returnBook(WindowBasedTextGUI gui, String kitapISBN, String kullaniciAdi,
-            String kutuphaneAdi) {
-        if ("0".equals(kullaniciAdi) || "0".equals(kitapISBN) || "0".equals(kutuphaneAdi)) {
+    public static void returnBook(WindowBasedTextGUI gui, String kitapISBN, String kullaniciAdi, String kutuphaneNumarasi) {
+        if ("0".equals(kullaniciAdi) || "0".equals(kitapISBN) || "0".equals(kutuphaneNumarasi)) {
             popUpMakerOK(gui, "Hata", "Tüm bilgiler dolu olmalı.");
             return;
         }
@@ -1041,7 +1109,7 @@ public class SamdanMechanic {
                       AND kutuphaneNumarasi = (
                     	  SELECT kutuphaneNumarasi
                     	  FROM KUTUPHANE
-                    	  WHERE kutuphaneAdi = ?
+                    	  WHERE kutuphaneNumarasi = ?
                     	  LIMIT 1
                       )
                     LIMIT 1;""";
@@ -1049,7 +1117,7 @@ public class SamdanMechanic {
             PreparedStatement ps = con.prepareStatement(deleteQuery);
             ps.setString(1, kitapISBN);
             ps.setString(2, kullaniciAdi);
-            ps.setString(3, kutuphaneAdi);
+            ps.setString(3, kutuphaneNumarasi);
 
             int affectedRows = ps.executeUpdate();
             if (affectedRows == 0) {

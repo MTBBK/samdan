@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 public class SamdanDashboard {
 
@@ -35,7 +36,7 @@ public class SamdanDashboard {
 		//Navbar, Header Panel
 		Panel headerPanel = new Panel(new GridLayout(4));
 		headerPanel.addComponent(new Label("ŞAMDAN KÜTÜPHANE"));
-		headerPanel.addComponent(new Label(" | Kullanıcı: " + SamdanMechanic.getUserName() + " - (" + SamdanMechanic.getAuthorization() + ")"));
+		headerPanel.addComponent(new Label(" | Kullanıcı: " + SamdanMechanic.getUserName() + " - Ad: " + SamdanMechanic.getRealName(gui, SamdanMechanic.getUserName()) + " - (" + SamdanMechanic.getAuthorization() + ")"));
 		
 		headerPanel.addComponent(new Button("Profil", () -> {
 			gui.removeWindow(window);
@@ -136,16 +137,16 @@ public class SamdanDashboard {
 		kitapTuruComboBox.addItem("Deneme");
 		kitapTuruComboBox.addItem("Bilim");
 		String kitapTurleri[] = {"Hepsi", "Tarih", "Bilimkurgu", "İş Kitapları", "Dil Öğrenimi", "Çocuk", "Macera", "Gizem", "Korku", "Romantizm", "Grafik Roman", "Biyografi", "Otobiyografi", "Yemek", "Şiir", "Kılavuz", "Seyahat", "Albüm", "Deneme", "Bilim"};
-		int seciliKitapTuru = kitapTuruComboBox.getSelectedIndex();
-		String secilmisKitapTuru = kitapTurleri[seciliKitapTuru];
 		searchPanel.addComponent(kitapTuruComboBox);
 		
 		searchPanel.addComponent(new Label("Kitap Adı:"));
 		TextBox searchBoxKitapAdi = new TextBox(new TerminalSize(30, 1));
+		searchBoxKitapAdi.setValidationPattern(Pattern.compile("^[a-zA-Z0-9_ ?'ıüğşçö-]{0,30}$"));
 		searchPanel.addComponent(searchBoxKitapAdi.withBorder(Borders.singleLine()));
 		
 		searchPanel.addComponent(new Label("Yazar:"));
 		TextBox searchBoxYazar = new TextBox(new TerminalSize(30, 1));
+		searchBoxYazar.setValidationPattern(Pattern.compile("^[a-zA-Z0-9 'ıüğşçö-]{0,30}$"));
 		searchPanel.addComponent(searchBoxYazar.withBorder(Borders.singleLine()));
 		
 		searchPanel.addComponent(new Label("Yayınevi:"));
@@ -160,6 +161,8 @@ public class SamdanDashboard {
 		searchPanel.addComponent(new Button("Ara", () -> {
 			tableModel.clear();
 			Table<String> tempTable = new Table<>("ISBN", "Kitap Adı", "Yazar", "Yayınevi", "Kütüphane", "Tür", "Sayfa Sayısı");
+			int seciliKitapTuru = kitapTuruComboBox.getSelectedIndex();
+			String secilmisKitapTuru = kitapTurleri[seciliKitapTuru];
 			SamdanMechanic.searchBooks(gui, tempTable.getTableModel(), searchBoxKitapAdi.getTextOrDefault("0"), searchBoxYazar.getTextOrDefault("0"), searchBoxYayinevi.getTextOrDefault("0"), searchBoxKutuphane.getTextOrDefault("0"), secilmisKitapTuru);
 			
 			for (int i = 0; i < tempTable.getTableModel().getRowCount(); i++) {
@@ -201,8 +204,8 @@ public class SamdanDashboard {
 			return null;
 		};
 
-		// Helper lambda to fetch the currently confirmed selected library number
-		java.util.function.Supplier<String> getSelectedLibraryNumber = () -> {
+		// Helper lambda to fetch the currently confirmed selected library name
+		java.util.function.Supplier<String> getSelectedLibraryName = () -> {
 			// If nothing was explicitly selected via Enter, fall back to current highlight if valid
 			if (confirmedSelectedRow[0] == -1 && bookTable.getSelectedRow() >= 0) {
 				confirmedSelectedRow[0] = bookTable.getSelectedRow();
@@ -225,7 +228,7 @@ public class SamdanDashboard {
 
 		actionPanel.addComponent(new Button("Kitap Hakkında", () -> {
 			gui.removeWindow(window);
-			SamdanKitap.showKitap(gui, getSelectedIsbn.get());
+			SamdanKitap.showKitap(gui, getSelectedIsbn.get(), SamdanMechanic.getLibraryNumberFromLibraryName(gui, getSelectedLibraryName.get()));
 			gui.addWindow(window);
 		}));
 

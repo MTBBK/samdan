@@ -12,3 +12,15 @@
 
 Codebase is at `/src/main/java/com/sabotefm/samdan`.
 
+
+You can build .jar package with:
+
+`mvn clean package`
+
+and run with
+
+`java -jar target/samdan-1.0-SNAPSHOT.jar`
+
+or run existing .jar file with your MySQL configurations:
+
+`DATABASE_URL="jdbc:mysql://localhost:3306/samdan_db" DATABASE_USER="root" PASSWORD="your_password" java -jar target/samdan-1.0-SNAPSHOT.jar`
