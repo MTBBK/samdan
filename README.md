@@ -2,7 +2,7 @@
 ## Library Management System
 ## With Terminal User Interface (TUI) of course.
 
-![Homepage](Isolated.png "Title")
+![Homepage](/assets/images/anaSayfa.jpg "Homepage Image")
 
 
 ### For Developers
