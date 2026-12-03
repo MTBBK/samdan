@@ -38,6 +38,7 @@ public class SamdanKullanici {
 		Panel mainPanel = new Panel(new GridLayout(1));
 		
 		new Label("Kullanıcı Adı: " + SamdanMechanic.getUserName()).addTo(mainPanel);
+		new Label("Gerçek Ad: " + SamdanMechanic.getRealName(gui, SamdanMechanic.getUserName())).addTo(mainPanel);
 		new Label("Yetki: " + SamdanMechanic.getAuthorization()).addTo(mainPanel);
 		
 		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));

@@ -145,7 +145,7 @@ public class SamdanYonetici {
 		kitapOzellikleriPanel.addComponent(eklenecekKitapSayisiTextBox.withBorder(Borders.singleLine("Eklenecek Kitap Sayısı")));
 		
 		//Yeni Kitap Ekle Butonu
-		kitapOzellikleriPanel.addComponent(new Button("Yeni Kitabı Ekle", () -> {
+		kitapOzellikleriPanel.addComponent(new Button("Ekle/Düzenle", () -> {
 			int seciliKitapTuru = kitapTuruComboBox.getSelectedIndex();
 			String secilmisKitapTuru = kitapTurleri[seciliKitapTuru];
 			SamdanMechanic.addNewBook(gui, kitapISBNTextBox.getTextOrDefault("0"), kitapAdiTextBox.getTextOrDefault("0"), secilmisKitapTuru, kitapSayfaSayisiTextBox.getTextOrDefault("0"), kitapCikisYiliTextBox.getTextOrDefault("0"), kitapBaskiSayisiTextBox.getTextOrDefault("0"), yazarNumarasiTextBox.getTextOrDefault("0"), yayineviNumarasiTextBox.getTextOrDefault("0"), kutuphaneNumarasiTextBox.getTextOrDefault("0"), eklenecekKitapSayisiTextBox.getTextOrDefault("0"));
@@ -194,7 +194,7 @@ public class SamdanYonetici {
 		kullanıcıOzellikleriPanel.addComponent(TCNOTextBox.withBorder(Borders.singleLine("T.C. NO")));
 		
 		//Yeni Kullanıcı Ekle Butonu
-		kullanıcıOzellikleriPanel.addComponent(new Button("Yeni Kullanıcıyı Ekle", () -> {
+		kullanıcıOzellikleriPanel.addComponent(new Button("Ekle/Düzenle", () -> {
 			int seciliYetkiSeviyesi = yetkiSeviyeleriComboBox.getSelectedIndex();
 			String secilmisYetkiSeviyesi = yetkiSeviyeleri[seciliYetkiSeviyesi];
 			SamdanMechanic.addNewUser(gui, kullaniciAdiTextBox.getTextOrDefault("0"), gercekAdiTextBox.getTextOrDefault("0"), sifreTextBox.getTextOrDefault("0"), secilmisYetkiSeviyesi, okurYasiTextBox.getTextOrDefault("0"), TCNOTextBox.getTextOrDefault("0"));
@@ -206,10 +206,10 @@ public class SamdanYonetici {
 		new Label("Kitap İadesi Al: ").addTo(mainPanel);
 		mainPanel.addComponent(kitapIadeVerPanel);
 		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));
-		new Label("Yeni Kitap: ").addTo(mainPanel);
+		new Label("Kitap Ekle/Düzenle: ").addTo(mainPanel);
 		mainPanel.addComponent(kitapOzellikleriPanel);
 		mainPanel.addComponent(new Separator(Direction.HORIZONTAL).setLayoutData(GridLayout.createHorizontallyFilledLayoutData(2)));
-		new Label("Yeni Kullanıcı: ").addTo(mainPanel);
+		new Label("Kullanıcı Ekle/Düzenle: ").addTo(mainPanel);
 		mainPanel.addComponent(kullanıcıOzellikleriPanel);
 		
 		

@@ -872,155 +872,198 @@ public class SamdanMechanic {
         // Eğitim", "Tarih", "550");
     }
 
-    public static void addNewBook(WindowBasedTextGUI gui, String kitapISBN, String kitapAdi, String kitapTuru,
-            String kitapSayfaSayisi, String kitapCikisYili, String kitapBaskiSayisi, String yazarNumarasi,
-            String yayineviNumarasi, String kutuphaneNumarasi, String eklenecekKitapSayisi) {
-        // Function to add new book to database
+	public static void addNewBook(WindowBasedTextGUI gui, String kitapISBN, String kitapAdi, String kitapTuru,
+								String kitapSayfaSayisi, String kitapCikisYili, String kitapBaskiSayisi, String yazarNumarasi,
+								String yayineviNumarasi, String kutuphaneNumarasi, String eklenecekKitapSayisi) {
+		// Function to add a new book or update an existing book in the database
 
-        try {
+		boolean bookExists = false;
 
-            establishConnection();
+		try {
+			establishConnection();
 
-            // KITAP için entity oluştur
-            PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO KITAP (kitapISBN, kitapAdi, kitapTuru, kitapSayfaSayisi, kitapCikisYili, kitapBaskiSayisi) "
-                            +
-                            "VALUES (?, ?, ?, ?, ?, ?)");
-
-            ps.setString(1, kitapISBN);
-            ps.setString(2, kitapAdi);
-            ps.setString(3, kitapTuru);
-            ps.setInt(4, Integer.parseInt(kitapSayfaSayisi));
-            ps.setInt(5, Integer.parseInt(kitapCikisYili));
-            ps.setInt(6, Integer.parseInt(kitapBaskiSayisi));
-
-            ps.executeUpdate();
-            ps.close();
-
-            int existingKOPYAs = 0;
-			
-			//Hâlihazırda kaç kitap olduğunu hesaplama
-            PreparedStatement psCount = con.prepareStatement(
-                    "SELECT COUNT(*) FROM KUTUPHANE_BULUNMA WHERE kitapISBN = ?;");
-
-            psCount.setString(1, kitapISBN);
-
-            try (ResultSet rs = psCount.executeQuery()) {
-                if (rs.next()) {
-                    existingKOPYAs = rs.getInt(1);
-                }
-            }
-            catch (Exception e){
-				existingKOPYAs = 0;
+			String checkQuery = "SELECT 1 FROM KITAP WHERE kitapISBN = ? LIMIT 1";
+			try (PreparedStatement checkPs = con.prepareStatement(checkQuery)) {
+				checkPs.setString(1, kitapISBN);
+				try (ResultSet rs = checkPs.executeQuery()) {
+					bookExists = rs.next();
+				}
 			}
-            
-            int yeniEklenecekKopyaSayisi = 0;
-            
+
+			if (bookExists) {
+				// Mevcut KITAP kaydını güncelle
+				String updateKitap = "UPDATE KITAP " +
+						"SET kitapAdi = ?, kitapTuru = ?, kitapSayfaSayisi = ?, kitapCikisYili = ?, kitapBaskiSayisi = ? " +
+						"WHERE kitapISBN = ?";
+				try (PreparedStatement ps = con.prepareStatement(updateKitap)) {
+					ps.setString(1, kitapAdi);
+					ps.setString(2, kitapTuru);
+					ps.setInt(3, Integer.parseInt(kitapSayfaSayisi));
+					ps.setInt(4, Integer.parseInt(kitapCikisYili));
+					ps.setInt(5, Integer.parseInt(kitapBaskiSayisi));
+					ps.setString(6, kitapISBN);
+					ps.executeUpdate();
+				}
+
+				// YAYINEVI_OLMA kaydını güncelle
+				String updateYayinevi = "UPDATE YAYINEVI_OLMA SET yayineviNumarasi = ? WHERE kitapISBN = ?";
+				try (PreparedStatement ps3 = con.prepareStatement(updateYayinevi)) {
+					ps3.setInt(1, Integer.parseInt(yayineviNumarasi));
+					ps3.setString(2, kitapISBN);
+					ps3.executeUpdate();
+				}
+
+				// YAZARI_OLMA kaydını güncelle
+				String updateYazar = "UPDATE YAZARI_OLMA SET yazarNumarasi = ? WHERE kitapISBN = ?";
+				try (PreparedStatement ps4 = con.prepareStatement(updateYazar)) {
+					ps4.setInt(1, Integer.parseInt(yazarNumarasi));
+					ps4.setString(2, kitapISBN);
+					ps4.executeUpdate();
+				}
+			} else {
+				// KITAP için yeni entity oluştur
+				String insertKitap = "INSERT INTO KITAP (kitapISBN, kitapAdi, kitapTuru, kitapSayfaSayisi, kitapCikisYili, kitapBaskiSayisi) " +
+						"VALUES (?, ?, ?, ?, ?, ?)";
+				try (PreparedStatement ps = con.prepareStatement(insertKitap)) {
+					ps.setString(1, kitapISBN);
+					ps.setString(2, kitapAdi);
+					ps.setString(3, kitapTuru);
+					ps.setInt(4, Integer.parseInt(kitapSayfaSayisi));
+					ps.setInt(5, Integer.parseInt(kitapCikisYili));
+					ps.setInt(6, Integer.parseInt(kitapBaskiSayisi));
+					ps.executeUpdate();
+				}
+
+				// YAYINEVI_OLMA için yeni entity oluştur
+				String insertYayinevi = "INSERT INTO YAYINEVI_OLMA (kitapISBN, yayineviNumarasi) VALUES (?, ?)";
+				try (PreparedStatement ps3 = con.prepareStatement(insertYayinevi)) {
+					ps3.setString(1, kitapISBN);
+					ps3.setInt(2, Integer.parseInt(yayineviNumarasi));
+					ps3.executeUpdate();
+				}
+
+				// YAZARI_OLMA için yeni entity oluştur
+				String insertYazar = "INSERT INTO YAZARI_OLMA (kitapISBN, yazarNumarasi) VALUES (?, ?)";
+				try (PreparedStatement ps4 = con.prepareStatement(insertYazar)) {
+					ps4.setString(1, kitapISBN);
+					ps4.setInt(2, Integer.parseInt(yazarNumarasi));
+					ps4.executeUpdate();
+				}
+			}
+
+			// Yeni kopya eklenecekse KUTUPHANE_BULUNMA tablosuna ekle
+			int yeniEklenecekKopyaSayisi = 0;
 			try {
-			   yeniEklenecekKopyaSayisi = Integer.parseInt(eklenecekKitapSayisi);
+				yeniEklenecekKopyaSayisi = Integer.parseInt(eklenecekKitapSayisi);
+			} catch (NumberFormatException e) {
+				yeniEklenecekKopyaSayisi = 0;
 			}
-			catch (NumberFormatException e) {
-			   yeniEklenecekKopyaSayisi = 0;
+
+			if (yeniEklenecekKopyaSayisi > 0) {
+				int maxKopyaNo = 0;
+				String maxQuery = "SELECT COALESCE(MAX(kopyaNumarasi), 0) FROM KUTUPHANE_BULUNMA WHERE kitapISBN = ?";
+				try (PreparedStatement psMax = con.prepareStatement(maxQuery)) {
+					psMax.setString(1, kitapISBN);
+					try (ResultSet rs = psMax.executeQuery()) {
+						if (rs.next()) {
+							maxKopyaNo = rs.getInt(1);
+						}
+					}
+				}
+
+				String insertKopya = "INSERT INTO KUTUPHANE_BULUNMA (kitapISBN, kopyaNumarasi, kutuphaneNumarasi) VALUES (?, ?, ?)";
+				try (PreparedStatement ps2 = con.prepareStatement(insertKopya)) {
+					int kutuphaneNo = Integer.parseInt(kutuphaneNumarasi);
+					for (int i = 1 + maxKopyaNo; i <= yeniEklenecekKopyaSayisi + maxKopyaNo; i++) {
+						ps2.setString(1, kitapISBN);
+						ps2.setInt(2, i);
+						ps2.setInt(3, kutuphaneNo);
+						ps2.addBatch();
+					}
+					ps2.executeBatch();
+				}
 			}
 
-            // KUTUPHANE_BULUNMA için entity oluştur
-            PreparedStatement ps2 = con.prepareStatement(
-                    "INSERT INTO KUTUPHANE_BULUNMA (kitapISBN, kopyaNumarasi, kutuphaneNumarasi) " +
-                            "VALUES (?, ?, ?)");
+			if (bookExists) {
+				popUpMakerOK(gui, "İşlem Başarılı!", "Kitap '" + kitapAdi + "' bilgileri başarıyla güncellendi.");
+			} else {
+				popUpMakerOK(gui, "İşlem Başarılı!", "Kitap '" + kitapAdi + "' başarıyla sisteme eklendi.");
+			}
 
-            for (int i = 1 + existingKOPYAs; i <= yeniEklenecekKopyaSayisi + existingKOPYAs; i++) {
-                ps2.setString(1, kitapISBN);
-                ps2.setInt(2, i);
-                ps2.setInt(3, Integer.parseInt(kutuphaneNumarasi));
-                ps2.addBatch();
-            }
+		} catch (SQLException e) {
+			String SQL_STATE = e.getSQLState();
+			popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
+		} catch (NumberFormatException e) {
+			popUpMakerOK(gui, "Error", e.getMessage());
+		}
+	}
 
-            ps2.executeBatch();
-            ps2.close();
+	public static void addNewUser(WindowBasedTextGUI gui, String kullaniciAdi, String gercekAdi, String sifre,
+			String yetkiSeviyesi, String okurYasi, String TCNO) {
+		// Function to add a new user or update an existing user in the KULLANICI table
+		// Every string directly maps to the attribute that has the same name
 
-            // YAYINEVI_OLMA için entity oluştur
-            PreparedStatement ps3 = con.prepareStatement(
-                    "INSERT INTO YAYINEVI_OLMA (kitapISBN, yayineviNumarasi) " +
-                            "VALUES (?, ?)");
+		if ("0".equals(kullaniciAdi) || "0".equals(gercekAdi) || "0".equals(sifre)
+				|| "0".equals(yetkiSeviyesi) || "0".equals(okurYasi) || "0".equals(TCNO)) {
+			popUpMakerOK(gui, "Hata", "Tüm bilgiler dolu olmalı.");
+			return;
+		}
 
-            ps3.setString(1, kitapISBN);
-            ps3.setInt(2, Integer.parseInt(yayineviNumarasi));
+		boolean userExists = false;
 
-            ps3.executeUpdate();
-            ps3.close();
+		try {
+			establishConnection();
 
-            // YAZARI_OLMA için entity oluştur
-            PreparedStatement ps4 = con.prepareStatement(
-                    "INSERT INTO YAZARI_OLMA (kitapISBN, yazarNumarasi) " +
-                            "VALUES (?, ?)");
+			String checkQuery = "SELECT 1 FROM KULLANICI WHERE kullaniciAdi = ? LIMIT 1";
+			try (PreparedStatement checkPs = con.prepareStatement(checkQuery)) {
+				checkPs.setString(1, kullaniciAdi);
+				try (ResultSet rs = checkPs.executeQuery()) {
+					userExists = rs.next();
+				}
+			}
 
-            ps4.setString(1, kitapISBN);
-            ps4.setInt(2, Integer.parseInt(yazarNumarasi));
+			if (userExists) {
+				String updateQuery = "UPDATE KULLANICI " +
+						"SET gercekAdi = ?, sifre = ?, yetkiSeviyesi = ?, okurYasi = ?, TCNO = ? " +
+						"WHERE kullaniciAdi = ?";
+				try (PreparedStatement updatePs = con.prepareStatement(updateQuery)) {
+					updatePs.setString(1, gercekAdi);
+					updatePs.setString(2, sifre);
+					updatePs.setString(3, yetkiSeviyesi);
+					updatePs.setInt(4, Integer.parseInt(okurYasi));
+					updatePs.setString(5, TCNO);
+					updatePs.setString(6, kullaniciAdi);
+					updatePs.executeUpdate();
+				}
+			} else {
+				String insertQuery = "INSERT INTO KULLANICI (kullaniciAdi, gercekAdi, sifre, yetkiSeviyesi, okurYasi, TCNO) " +
+						"VALUES (?, ?, ?, ?, ?, ?)";
+				try (PreparedStatement insertPs = con.prepareStatement(insertQuery)) {
+					insertPs.setString(1, kullaniciAdi);
+					insertPs.setString(2, gercekAdi);
+					insertPs.setString(3, sifre);
+					insertPs.setString(4, yetkiSeviyesi);
+					insertPs.setInt(5, Integer.parseInt(okurYasi));
+					insertPs.setString(6, TCNO);
+					insertPs.executeUpdate();
+				}
+			}
 
-            ps4.executeUpdate();
-            ps4.close();
+		} catch (SQLException e) {
+			String SQL_STATE = e.getSQLState();
+			popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
+			return;
+		} catch (NumberFormatException e) {
+			popUpMakerOK(gui, "Hata", "Okur yaşı geçerli bir sayı olmalıdır.");
+			return;
+		}
 
-            popUpMakerOK(gui, "İşlem Başarılı!", "Kitap '" + kitapAdi + "' başarıyla sisteme eklendi.");
-
-        } catch (SQLException e) {
-            String SQL_STATE = e.getSQLState();
-            popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
-        } catch (NumberFormatException e) {
-            popUpMakerOK(gui, "Error", e.getMessage());
-        }
-    }
-
-    public static void addNewUser(WindowBasedTextGUI gui, String kullaniciAdi, String gercekAdi, String sifre,
-            String yetkiSeviyesi, String okurYasi, String TCNO) {
-        // Function to add new user to the KULLANICI table
-        // Every string directly maps to the attribute that has the same name
-
-        boolean flag = false;
-        if ("0".equals(kullaniciAdi)) {
-            flag = true;
-        } else if ("0".equals(gercekAdi)) {
-            flag = true;
-        } else if ("0".equals(sifre)) {
-            flag = true;
-        } else if ("0".equals(yetkiSeviyesi)) {
-            flag = true;
-        } else if ("0".equals(okurYasi)) {
-            flag = true;
-        } else if ("0".equals(TCNO)) {
-            flag = true;
-        }
-
-        if (flag) {
-            popUpMakerOK(gui, "Hata", "Tüm bilgiler dolu olmalı.");
-            return;
-        }
-
-        try {
-            establishConnection();
-
-            PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO KULLANICI (kullaniciAdi, gercekAdi, sifre, yetkiSeviyesi, okurYasi, TCNO) " +
-                            "VALUES (?, ?, ?, ?, ?, ?)");
-
-            ps.setString(1, kullaniciAdi);
-            ps.setString(2, gercekAdi);
-            ps.setString(3, sifre);
-            ps.setString(4, yetkiSeviyesi);
-            ps.setInt(5, Integer.parseInt(okurYasi));
-            ps.setString(6, TCNO);
-
-            ps.executeUpdate();
-
-            ps.close();
-
-        } catch (SQLException e) {
-            String SQL_STATE = e.getSQLState();
-            popUpMakerOK(gui, "Error: " + SQL_STATE, e.getMessage());
-            return;
-        }
-
-        popUpMakerOK(gui, "İşlem Başarılı!", "Kullanıcı: '" + kullaniciAdi + "' sisteme eklendi.");
-    }
+		if (userExists) {
+			popUpMakerOK(gui, "İşlem Başarılı!", "Kullanıcı: '" + kullaniciAdi + "' bilgileri güncellendi.");
+		} else {
+			popUpMakerOK(gui, "İşlem Başarılı!", "Kullanıcı: '" + kullaniciAdi + "' sisteme eklendi.");
+		}
+	}
 
     // Handle marking a book as acquired by the user (Kitap Edinme)
     public static void markBookAsBorrowed(WindowBasedTextGUI gui, String kitapISBN, String kullaniciAdi,
